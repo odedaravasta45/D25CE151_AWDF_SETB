@@ -205,6 +205,17 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .toggle-button { min-width: 83px; padding: 7px 8px; border: 1px solid #eceef2; border-radius: 6px; background: #f7f8fa; color: #8992a0; font-size: 9px; }
 .toggle-button.toggle-on { color: #348056; background: #eff9f2; border-color: #e0f0e5; }
 .hub-admin-card .loading-state { padding: 30px 10px; }
+.admin-page .page-heading { align-items: center; }
+.admin-stat-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin-bottom: 17px; }
+.admin-stat-card { min-width: 0; display: grid; grid-template-columns: 35px 1fr; align-items: center; gap: 5px 11px; padding: 18px; }
+.admin-stat-card .step-count { grid-row: span 2; }
+.admin-stat-card .eyebrow { overflow-wrap: anywhere; }
+.admin-stat-card strong { color: #263650; font: 700 23px Manrope,sans-serif; }
+.admin-content-grid { display: grid; grid-template-columns: minmax(230px,.8fr) minmax(0,1.2fr); gap: 17px; align-items: start; }
+.admin-card { padding: 24px; }
+.admin-status-list { border-top: 1px solid #edf0f5; }
+.admin-status-row { min-height: 45px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #f0f2f5; color: #677489; font-size: 11px; }
+.admin-status-row strong { color: #344156; font: 700 12px 'DM Mono',monospace; }
 
 @keyframes spin { to { transform: rotate(360deg); } }
 @keyframes page-in { from { opacity: 0; } to { opacity: 1; } }
@@ -242,6 +253,8 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   .parcels-heading { align-items: flex-end; }
   .parcel-grid { grid-template-columns: 1fr; }
   .agent-grid { grid-template-columns: 1fr; }
+  .admin-stat-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .admin-content-grid { grid-template-columns: 1fr; }
   .agent-access { font-size: 8px; }
 }
 @media (max-width: 460px) {
@@ -260,6 +273,8 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   .heading-number span { display: none; }
   .mobile-break { display: initial; }
   .booking-card { padding: 21px 17px; }
+  .admin-stat-card { padding: 14px; }
+  .admin-stat-card strong { font-size: 20px; }
   .form-grid { gap: 15px 10px; }
   .booking-bottom { align-items: flex-start; flex-direction: column; }
   .booking-bottom .primary-button { width: 100%; }
@@ -305,6 +320,8 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 :root[data-theme="dark"] .auth-form-wrap h2,
 :root[data-theme="dark"] .section-title h2,
 :root[data-theme="dark"] .card-heading h2,
+:root[data-theme="dark"] .admin-stat-card strong,
+:root[data-theme="dark"] .admin-status-row strong,
 :root[data-theme="dark"] .empty-state h3,
 :root[data-theme="dark"] .error-state h3 { color: var(--text-primary); }
 :root[data-theme="dark"] .form-subtitle,
@@ -361,6 +378,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 :root[data-theme="dark"] .eyebrow,
 :root[data-theme="dark"] .route-origin,
 :root[data-theme="dark"] .hub-row small,
+:root[data-theme="dark"] .admin-status-row,
 :root[data-theme="dark"] .page-footnote { color: #99a6ba; }
 :root[data-theme="dark"] .inline-notice { color: #c7d7f0; background: #1b2b42; border-color: #344a67; }
 :root[data-theme="dark"] .success-banner { color: #a6e3bc; background: #142c24; border-color: #28523f; }
@@ -370,6 +388,8 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 :root[data-theme="dark"] .agent-access { color: #bdcaff; background: #202d49; border-color: #34466e; }
 :root[data-theme="dark"] .toggle-button { color: #bbc5d4; background: #202b3d; border-color: #3a4659; }
 :root[data-theme="dark"] .toggle-button.toggle-on { color: #9cddb2; background: #193329; border-color: #2b5841; }
+:root[data-theme="dark"] .admin-status-list,
+:root[data-theme="dark"] .admin-status-row { border-color: #2b374b; }
 :root[data-theme="dark"] .mobile-brand .brand-mark { background: #202d47; }
 
 @media (prefers-reduced-motion: reduce) {

@@ -2,10 +2,12 @@ const express = require('express');
 const authRoutes = require('./authRoutes');
 const hubRoutes = require('./hubRoutes');
 const parcelRoutes = require('./parcelRoutes');
+const adminRoutes = require('./adminRoutes');
 
 const router = express.Router();
 router.use('/auth', authRoutes);
 router.use('/hubs', hubRoutes);
 router.use('/parcels', parcelRoutes);
+router.use('/admin', adminRoutes);
 
 module.exports = router;

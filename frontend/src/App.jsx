@@ -8,6 +8,7 @@ import BookParcelPage from './pages/BookParcelPage';
 import MyParcelsPage from './pages/MyParcelsPage';
 
 const AgentPanel = lazy(() => import('./pages/AgentPanel'));
+const AdminPanel = lazy(() => import('./pages/AdminPanel'));
 
 export default function App() {
   const [theme, setTheme] = useState(() => localStorage.getItem('swiftparcel-theme') || 'light');
@@ -27,12 +28,15 @@ export default function App() {
       <NavBar theme={theme} onToggleTheme={() => setTheme((current) => current === 'dark' ? 'light' : 'dark')} />
       <Routes>
         <Route path="/" element={<LoginPage />} />
-        <Route element={<ProtectedRoute />}>
+        <Route element={<ProtectedRoute roles={['customer']} />}>
           <Route path="/book" element={<BookParcelPage />} />
           <Route path="/my-parcels" element={<MyParcelsPage />} />
-          <Route element={<ProtectedRoute roles={['agent']} />}>
-            <Route path="/agent" element={<Suspense fallback={<main className="app-shell"><Loading>Loading agent tools…</Loading></main>}><AgentPanel /></Suspense>} />
-          </Route>
+        </Route>
+        <Route element={<ProtectedRoute roles={['agent']} />}>
+          <Route path="/agent" element={<Suspense fallback={<main className="app-shell"><Loading>Loading agent tools…</Loading></main>}><AgentPanel /></Suspense>} />
+        </Route>
+        <Route element={<ProtectedRoute roles={['admin']} />}>
+          <Route path="/admin" element={<Suspense fallback={<main className="app-shell"><Loading>Loading admin dashboard…</Loading></main>}><AdminPanel /></Suspense>} />
         </Route>
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>

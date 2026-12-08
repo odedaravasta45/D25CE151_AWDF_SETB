@@ -24,7 +24,7 @@ router.get('/', async (req, res, next) => {
   }
 });
 
-router.patch('/:id', authGuard, authorize('agent'), async (req, res, next) => {
+router.patch('/:id', authGuard, authorize('agent', 'admin'), async (req, res, next) => {
   try {
     const hub = await Hub.findById(req.params.id);
     if (!hub) return res.status(404).json({ success: false, message: 'Hub not found' });

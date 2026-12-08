@@ -17,9 +17,11 @@ Full-stack Set A practical implementation using React (Vite), Express, MongoDB/M
 
 The root `npm run dev` starts both workspaces. To run separately use `npm run dev -w backend` and `npm run dev -w frontend`. The API can also be started with `npm start` from `backend/` (or `npm start` from the root). `frontend/.env.local` points to the local API at `http://localhost:5001`.
 
-## Agent account
+## Demo admin and delivery-agent accounts
 
-Public registration always assigns the `customer` role. To create an agent, register a normal account, then update that document's `role` to `"agent"` in MongoDB Compass or mongosh. Sign out and sign back in to receive a token with the agent role. No agent-creation route is exposed.
+The demo accounts are configured in the private, ignored `backend/.env.accounts` file and are not saved to MongoDB. The local admin login opens `/admin`; the delivery-agent login opens `/agent`. Passwords in this file are bcrypt hashes. To configure another checkout, copy `backend/.env.accounts.example` to `backend/.env.accounts`, generate each hash from the backend folder with `node -e "require('bcryptjs').hash('your-password', 12).then(console.log)"`, and set the corresponding email and hash. Never commit `.env.accounts`.
+
+Public registration always assigns the `customer` role. Registered customers use the `/book` and `/my-parcels` pages. Agents advance parcel status and manage hub availability; admins see parcel/customer/hub totals and can manage hub availability.
 
 ## API
 
@@ -30,11 +32,12 @@ All routes are under `/api/v1`. Responses use `{ "success": true, "data": ... }`
 | POST | `/auth/register` | Public |
 | POST | `/auth/login` | Public |
 | GET | `/hubs` | Public; 60-second cache |
-| PATCH | `/hubs/:id` | Agent; toggles operation |
+| PATCH | `/hubs/:id` | Agent or Admin; toggles operation |
 | POST | `/parcels` | Customer |
 | GET | `/parcels/my` | Customer |
 | PATCH | `/parcels/:id/cancel` | Authenticated owner |
 | PATCH | `/parcels/:id/status` | Agent; next status only |
+| GET | `/admin/summary` | Admin |
 
 ### Richardson Maturity Model
 

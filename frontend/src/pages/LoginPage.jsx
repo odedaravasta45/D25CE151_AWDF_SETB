@@ -5,13 +5,16 @@ import { apiRequest } from '../api';
 import { useAuth } from '../context/AuthContext';
 
 export default function LoginPage() {
-  const { token, login } = useAuth();
+  const { token, role, login } = useAuth();
   const navigate = useNavigate();
   const [mode, setMode] = useState('login');
   const [form, setForm] = useState({ name: '', email: '', password: '', phone: '' });
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
-  if (token) return <Navigate to="/my-parcels" replace />;
+  if (token) {
+    const home = role === 'admin' ? '/admin' : role === 'agent' ? '/agent' : '/my-parcels';
+    return <Navigate to={home} replace />;
+  }
 
   function update(event) {
     setForm((current) => ({ ...current, [event.target.name]: event.target.value }));
@@ -30,7 +33,10 @@ export default function LoginPage() {
         body: JSON.stringify({ email: form.email, password: form.password })
       });
       login(result.data);
-      navigate('/my-parcels');
+      const home = result.data.customer.role === 'admin'
+        ? '/admin'
+        : result.data.customer.role === 'agent' ? '/agent' : '/my-parcels';
+      navigate(home);
     } catch (requestError) {
       setError(requestError.message || 'Unable to sign in. Please try again.');
     } finally {

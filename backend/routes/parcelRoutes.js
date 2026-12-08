@@ -1,5 +1,6 @@
 const express = require('express');
 const crypto = require('crypto');
+const mongoose = require('mongoose');
 const Parcel = require('../models/Parcel');
 const Customer = require('../models/Customer');
 const Hub = require('../models/Hub');
@@ -76,12 +77,23 @@ router.patch('/:id/cancel', authGuard, async (req, res, next) => {
 
 router.patch('/:id/status', authGuard, authorize('agent'), async (req, res, next) => {
   try {
-    const parcel = await Parcel.findById(req.params.id);
+    const parcelIdentifier = req.params.id.trim();
+    let parcel = await Parcel.findOne({ trackingId: parcelIdentifier });
+    if (!parcel && mongoose.isValidObjectId(parcelIdentifier)) {
+      parcel = await Parcel.findById(parcelIdentifier);
+    }
     if (!parcel) return res.status(404).json({ success: false, message: 'Parcel not found' });
     const currentIndex = FLOW.indexOf(parcel.status);
     const nextIndex = FLOW.indexOf(req.body.status);
+    if (parcel.status === 'cancelled') {
+      return res.status(400).json({ success: false, message: 'Cancelled parcels cannot be advanced' });
+    }
+    if (currentIndex === FLOW.length - 1) {
+      return res.status(400).json({ success: false, message: 'Delivered parcels cannot be advanced further' });
+    }
     if (currentIndex < 0 || nextIndex !== currentIndex + 1) {
-      return res.status(400).json({ success: false, message: 'Parcel status must advance by exactly one step' });
+      const expectedStatus = FLOW[currentIndex + 1].replaceAll('-', ' ');
+      return res.status(400).json({ success: false, message: `Choose the next status: ${expectedStatus}` });
     }
     parcel.status = req.body.status;
     await parcel.save();

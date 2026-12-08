@@ -5,6 +5,7 @@ import { useAuth } from '../context/AuthContext';
 export default function NavBar({ theme, onToggleTheme }) {
   const { customer, role, logout } = useAuth();
   const navigate = useNavigate();
+  const home = role === 'admin' ? '/admin' : role === 'agent' ? '/agent' : customer ? '/my-parcels' : '/';
 
   function handleLogout() {
     logout();
@@ -13,16 +14,21 @@ export default function NavBar({ theme, onToggleTheme }) {
 
   return (
     <header className="topbar">
-      <Link to={customer ? '/my-parcels' : '/'} className="brand" aria-label="SwiftParcel home">
+      <Link to={home} className="brand" aria-label="SwiftParcel home">
         <span className="brand-mark"><Box size={20} strokeWidth={2.5} /></span>
         <span>swift<span>parcel</span></span>
       </Link>
       <nav className="main-nav" aria-label="Main navigation">
         {customer ? (
           <>
-            <NavLink to="/my-parcels">My deliveries</NavLink>
-            <NavLink to="/book">Book a parcel</NavLink>
-            {role === 'agent' && <NavLink to="/agent">Agent tools <ArrowUpRight size={14} /></NavLink>}
+            {role === 'customer' && (
+              <>
+                <NavLink to="/my-parcels">My deliveries</NavLink>
+                <NavLink to="/book">Book a parcel</NavLink>
+              </>
+            )}
+            {role === 'agent' && <NavLink to="/agent">Agent dashboard <ArrowUpRight size={14} /></NavLink>}
+            {role === 'admin' && <NavLink to="/admin">Admin dashboard <ArrowUpRight size={14} /></NavLink>}
           </>
         ) : (
           <Link to="/#how-it-works">How it works</Link>

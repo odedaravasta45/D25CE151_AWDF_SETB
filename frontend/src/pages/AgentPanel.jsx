@@ -72,7 +72,7 @@ export default function AgentPanel() {
         <section className="booking-card agent-card">
           <div className="card-heading"><span className="step-count"><Activity size={16} /></span><div><h2>Parcel status updates</h2><p>Move a delivery forward by one status at a time.</p></div></div>
           <form onSubmit={updateStatus} className="agent-form">
-            <label>Parcel document ID<input value={parcelId} onChange={(event) => setParcelId(event.target.value)} placeholder="Paste the parcel _id" required /></label>
+            <label>Parcel tracking ID<input value={parcelId} onChange={(event) => setParcelId(event.target.value)} placeholder="Enter the tracking ID (starts with SP)" required /></label>
             <label>Next status<select value={status} onChange={(event) => setStatus(event.target.value)}>{nextStatuses.map((item) => <option key={item} value={item}>{item.replaceAll('-', ' ')}</option>)}</select></label>
             <button className="primary-button" disabled={busy}>{busy ? 'Saving…' : 'Apply status update'}<ArrowRight size={16} /></button>
           </form>

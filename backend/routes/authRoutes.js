@@ -4,6 +4,22 @@ const jwt = require('jsonwebtoken');
 const Customer = require('../models/Customer');
 
 const router = express.Router();
+const demoAccounts = [
+  {
+    id: 'demo-admin',
+    name: 'SwiftParcel Admin',
+    email: process.env.DEMO_ADMIN_EMAIL,
+    passwordHash: process.env.DEMO_ADMIN_PASSWORD_HASH,
+    role: 'admin'
+  },
+  {
+    id: 'demo-agent',
+    name: 'SwiftParcel Agent',
+    email: process.env.DEMO_AGENT_EMAIL,
+    passwordHash: process.env.DEMO_AGENT_PASSWORD_HASH,
+    role: 'agent'
+  }
+].filter((account) => account.email && account.passwordHash && !account.passwordHash.startsWith('replace_'));
 
 router.post('/register', async (req, res, next) => {
   try {
@@ -29,7 +45,23 @@ router.post('/login', async (req, res, next) => {
   try {
     const { email, password } = req.body;
     if (!email || !password) return res.status(400).json({ success: false, message: 'Email and password are required' });
-    const customer = await Customer.findOne({ email: String(email).toLowerCase().trim() }).select('+password');
+    const normalizedEmail = String(email).toLowerCase().trim();
+    const demoAccount = demoAccounts.find((account) => account.email.toLowerCase().trim() === normalizedEmail);
+    if (demoAccount) {
+      if (!(await bcrypt.compare(String(password), demoAccount.passwordHash))) {
+        return res.status(401).json({ success: false, message: 'Invalid email or password' });
+      }
+      const token = jwt.sign({ id: demoAccount.id, role: demoAccount.role }, process.env.JWT_SECRET, { expiresIn: '1h' });
+      return res.json({
+        success: true,
+        data: {
+          token,
+          customer: { id: demoAccount.id, name: demoAccount.name, email: demoAccount.email, role: demoAccount.role }
+        }
+      });
+    }
+
+    const customer = await Customer.findOne({ email: normalizedEmail }).select('+password');
     if (!customer || !(await bcrypt.compare(password, customer.password))) {
       return res.status(401).json({ success: false, message: 'Invalid email or password' });
     }
