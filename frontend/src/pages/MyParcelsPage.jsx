@@ -1,2 +1,89 @@
-import { useEffect,useMemo,useState } from 'react'; import { useNavigate } from 'react-router-dom'; import { PackageSearch, RefreshCw } from 'lucide-react'; import ParcelCard from '../components/ParcelCard'; import { api } from '../api'; import { useAuth } from '../context/AuthContext';
-export default function MyParcelsPage(){const {token,logout}=useAuth();const [parcels,setParcels]=useState([]);const [loading,setLoading]=useState(true);const [error,setError]=useState('');const [filter,setFilter]=useState('All');const nav=useNavigate();useEffect(()=>{let active=true;(async()=>{try{const d=await api('/parcels/my',{token});if(active)setParcels(d.parcels)}catch(e){if(e.status===401){logout();nav('/')}else if(active)setError('Unable to load your parcels. Please try again.')}finally{if(active)setLoading(false)}})();return()=>{active=false}},[token]);const visible=useMemo(()=>filter==='All'?parcels:parcels.filter(p=>p.status===filter),[parcels,filter]);async function cancel(trackingId){const parcel=parcels.find(p=>p.trackingId===trackingId);if(!parcel)return;try{const d=await api(`/parcels/${parcel._id}/cancel`,{token,method:'PATCH'});setParcels(old=>old.map(p=>p._id===d.parcel._id?{...p,...d.parcel}:p))}catch(e){setError(e.message)}}return <main className="page-shell"><div className="page-heading"><div><span className="eyebrow">YOUR DELIVERY DASHBOARD</span><h1>My parcels</h1><p className="muted">Every shipment, all in one place.</p></div><div className="heading-icon"><PackageSearch size={25}/></div></div><div className="list-toolbar"><div><strong>{parcels.length}</strong> <span className="muted">total shipments</span></div><select className="filter-select" value={filter} onChange={e=>setFilter(e.target.value)}><option>All</option>{['booked','in-transit','out-for-delivery','delivered','cancelled'].map(s=><option key={s}>{s}</option>)}</select></div>{loading?<div className="loading-state"><span className="spinner"/>Loading your parcels…</div>:error?<div className="error-state">{error} <button className="text-button" onClick={()=>location.reload()}><RefreshCw size={15}/> Retry</button></div>:visible.length?<div className="parcel-grid">{visible.map(p=><ParcelCard key={p._id} trackingId={p.trackingId} destinationCity={p.destinationCity} weightKg={p.weightKg} serviceType={p.serviceType} status={p.status} charge={p.charge} onCancel={cancel}/>)}</div>:<div className="empty-state"><PackageSearch size={34}/><h3>{filter==='All'?'No parcels yet':'No matching parcels'}</h3><p className="muted">{filter==='All'?'Your shipments will appear here after you make a booking.':'Try selecting a different status filter.'}</p>{filter==='All'&&<button className="primary-button" onClick={()=>nav('/book')}>Book your first parcel</button>}</div>}</main>}
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { ArrowRight, PackageOpen, Plus, Search, SlidersHorizontal } from 'lucide-react';
+import { apiRequest } from '../api';
+import { useAuth } from '../context/AuthContext';
+import ParcelCard from '../components/ParcelCard';
+import Loading from '../components/Loading';
+
+export default function MyParcelsPage() {
+  const { token, logout } = useAuth();
+  const navigate = useNavigate();
+  const [parcels, setParcels] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(false);
+  const [filter, setFilter] = useState('all');
+  const [notice, setNotice] = useState('');
+
+  const loadParcels = useCallback(async () => {
+    setLoading(true);
+    setError(false);
+    try {
+      const response = await apiRequest('/parcels/my', { token });
+      setParcels(response.data);
+    } catch (requestError) {
+      if (requestError.status === 401) {
+        logout();
+        navigate('/');
+        return;
+      }
+      setError(true);
+    } finally {
+      setLoading(false);
+    }
+  }, [token, logout, navigate]);
+
+  useEffect(() => { loadParcels(); }, [loadParcels]);
+
+  const filteredParcels = useMemo(
+    () => filter === 'all' ? parcels : parcels.filter((parcel) => parcel.status === filter),
+    [parcels, filter]
+  );
+
+  async function cancelParcel(trackingId) {
+    const parcel = parcels.find((item) => item.trackingId === trackingId);
+    if (!parcel) return;
+    setNotice('');
+    try {
+      const response = await apiRequest(`/parcels/${parcel._id}/cancel`, { method: 'PATCH', token });
+      setParcels((current) => current.map((item) => item._id === parcel._id ? response.data : item));
+      setNotice(`Booking ${trackingId} cancelled.`);
+    } catch (requestError) {
+      if (requestError.status === 401) {
+        logout();
+        navigate('/');
+      } else setNotice(requestError.message || 'Could not cancel this parcel.');
+    }
+  }
+
+  return (
+    <main className="app-shell parcels-page">
+      <div className="page-heading parcels-heading">
+        <div><div className="eyebrow accent-eyebrow"><span className="live-dot" /> YOUR DELIVERY DESK</div><h1>In good <em>motion.</em></h1><p>Every parcel, every update — all in one place.</p></div>
+        <button className="primary-button" onClick={() => navigate('/book')}><Plus size={17} /> Send a parcel</button>
+      </div>
+      <section className="parcel-section">
+        <div className="section-toolbar">
+          <div className="section-title"><h2>Your parcels</h2><span className="count-badge">{parcels.length}</span></div>
+          <label className="filter-control"><SlidersHorizontal size={15} /><span className="filter-label">FILTER</span><select value={filter} onChange={(event) => setFilter(event.target.value)} aria-label="Filter parcels by status">
+            <option value="all">All statuses</option>
+            <option value="booked">Booked</option>
+            <option value="in-transit">In transit</option>
+            <option value="out-for-delivery">Out for delivery</option>
+            <option value="delivered">Delivered</option>
+            <option value="cancelled">Cancelled</option>
+          </select></label>
+        </div>
+        {notice && <div className="inline-notice" role="status">{notice}</div>}
+        {loading ? <Loading /> : error ? (
+          <div className="error-state"><div className="empty-icon"><Search size={22} /></div><h3>We couldn’t find your parcels.</h3><p>Unable to load your parcels. Please try again.</p><button className="secondary-button" onClick={loadParcels}>Try again <ArrowRight size={15} /></button></div>
+        ) : filteredParcels.length ? (
+          <div className="parcel-grid">{filteredParcels.map((parcel) => <ParcelCard key={parcel._id} {...parcel} onCancel={cancelParcel} />)}</div>
+        ) : (
+          <div className="empty-state"><div className="empty-icon"><PackageOpen size={23} /></div><h3>{parcels.length ? 'Nothing in this view.' : 'A little room for something.'}</h3><p>{parcels.length ? 'Try another status filter to see your parcels.' : 'Your next delivery journey starts with a booking.'}</p>{!parcels.length && <button className="secondary-button" onClick={() => navigate('/book')}>Book your first parcel <ArrowRight size={15} /></button>}</div>
+        )}
+      </section>
+      <div className="page-footnote"><span>SWIFTPARCEL / CUSTOMER PORTAL</span><span>DELIVERY, IN MOTION.</span></div>
+    </main>
+  );
+}
